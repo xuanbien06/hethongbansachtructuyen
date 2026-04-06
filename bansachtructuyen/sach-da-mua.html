@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách Đã Mua - Xuân Biển Book</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f8f9fa; padding-top: 150px; }
+
+        /* CSS AVATAR & DROPDOWN ĐỂ KHÔNG BỊ LỖI HIỂN THỊ */
+        .user-menu-container { position: relative; display: inline-block; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid white; object-fit: cover; }
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 50px;
+            background-color: white; min-width: 160px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px; z-index: 1001; overflow: hidden;
+        }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a { color: #333 !important; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #f1f1f1; }
+        
+        /* Copy CSS Floating Header từ các trang trước qua đây */
+        .floating-header { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 98%; background-color: rgba(255, 156, 156, 0.85); border-radius: 40px; padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .header-top { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .floating-header .user-actions { position: absolute; right: 0; }
+        .floating-header .logo { font-size: 26px; font-weight: bold; color: white; }
+        .header-bottom { display: flex; justify-content: center; gap: 50px; border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+        .header-bottom a { text-decoration: none; color: white; font-weight: bold; font-size: 14px; }
+
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        h2 { color: #dc3545; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        
+        .bought-item { display: flex; align-items: center; gap: 20px; padding: 15px; border-bottom: 1px solid #f1f1f1; }
+        .bought-item img { width: 80px; height: 110px; object-fit: cover; border-radius: 5px; }
+        .item-info h4 { font-size: 18px; margin-bottom: 5px; color: #333; }
+        .item-info p { color: #666; font-size: 14px; }
+        .status-tag { background: #e8f5e9; color: #2e7d32; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-top: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions">
+                <a href="dang-nhap.html">Đăng nhập</a>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>📚 Tủ Sách Đã Mua</h2>
+        <div id="bought-list">
+            </div>
+    </div>
+
+    <script>
+        let booksData = JSON.parse(localStorage.getItem('shopBooks')) || [];
+
+        function checkLoginStatus() {
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            let isAdmin = localStorage.getItem('isAdmin') === 'true';
+            let userActions = document.querySelector('.user-actions');
+    
+            if (isLoggedIn === 'true') {
+                let menuHtml = ``;
+                if (isAdmin) {
+                    // ==========================================
+                    // DÀNH CHO ADMIN: Bơm ảnh admin.png vào đây
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                } else {
+                    // ==========================================
+                    // DÀNH CHO USER THƯỜNG: Giữ nguyên avatar.png
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/avatar.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="gio-hang.html">🛒 Giỏ hàng</a>
+                                <a href="sach-da-mua.html">📖 Sách đã mua</a>
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                }
+                userActions.innerHTML = menuHtml;
+            }
+        }
+
+        function toggleDropdown() { document.getElementById("userDropdown").classList.toggle("show"); }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('cartItems');
+            alert('Bạn đã đăng xuất!');
+            window.location.href = 'index.html';
+        }
+
+        // 2. Hàm hiển thị danh sách sách đã mua
+        function renderBoughtBooks() {
+            let email = localStorage.getItem('currentUserEmail');
+            let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+            let user = usersDB.find(u => u.email === email);
+            let listDiv = document.getElementById('bought-list');
+
+            if (!user || !user.boughtBooks || user.boughtBooks.length === 0) {
+                listDiv.innerHTML = "<p style='text-align:center; padding: 20px; color:#999;'>Bạn chưa mua cuốn sách nào!</p>";
+                return;
+            }
+
+            user.boughtBooks.forEach(item => {
+                let info = booksData.find(b => b.id === item.id);
+                if (info) {
+                    listDiv.innerHTML += `
+                        <div class="bought-item">
+                            <img src="${info.image}">
+                            <div class="item-info">
+                                <h4>${info.title}</h4>
+                                <span class="status-tag">✓ Đã mua</span>
+                            </div>
+                        </div>`;
+                }
+            });
+        }
+
+        // Chạy hàm khi trang web tải xong
+        checkLoginStatus();
+        renderBoughtBooks();
+    </script>
+</body>
+</html>

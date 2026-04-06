@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Sách Mới - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f8f9fa; padding-top: 150px; }
+
+        /* ================== CSS FLOATING HEADER ================== */
+        .floating-header { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 98%; background-color: rgba(255, 156, 156, 0.85); border-radius: 40px; padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .header-top { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .floating-header .user-actions { position: absolute; right: 0; }
+        .floating-header .logo { font-size: 26px; font-weight: bold; color: white; }
+        .header-bottom { display: flex; justify-content: center; gap: 50px; border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+        .header-bottom a { text-decoration: none; color: white; font-weight: bold; font-size: 14px; }
+        
+        .user-menu-container { position: relative; display: inline-block; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid white; object-fit: cover; }
+        .dropdown-content { display: none; position: absolute; right: 0; top: 50px; background-color: white; min-width: 160px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); border-radius: 8px; z-index: 1001; overflow: hidden; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a { color: #333 !important; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #f1f1f1; }
+
+        /* ================== CSS FORM THÊM SÁCH ================== */
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .page-title { color: #28a745; margin-bottom: 30px; text-align: center; font-size: 24px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; outline: none; transition: 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { border-color: #28a745; box-shadow: 0 0 5px rgba(40,167,69,0.2); }
+        
+        .form-row { display: flex; gap: 20px; }
+        .form-row .form-group { flex: 1; }
+
+        .btn-wrapper { display: flex; gap: 15px; margin-top: 30px; }
+        .btn-save { flex: 2; background-color: #28a745; color: white; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .btn-save:hover { background-color: #218838; }
+        .btn-cancel { flex: 1; background-color: #6c757d; color: white; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; text-align: center; text-decoration: none; }
+        .btn-cancel:hover { background-color: #5a6268; }
+        /* ================== CSS KHUNG UPLOAD ẢNH ================== */
+        .upload-box {
+            border: 2px dashed #ccc;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fcfcfc;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+        }
+        .upload-box.dragover {
+            border-color: #28a745;
+            background-color: #e8f5e9;
+        }
+        .upload-box img {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 4px;
+            object-fit: contain;
+            margin-top: 10px;
+        }
+        #upload-text { color: #666; font-size: 14px; pointer-events: none; }
+        #upload-text i { font-size: 24px; display: block; margin-bottom: 5px; color: #28a745; }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions"><a href="dang-nhap.html">Đăng nhập</a></div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ QUẢN TRỊ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">➕ Đăng Bán Sách Mới</h2>
+        
+        <form id="add-form" onsubmit="addNewBook(event)">
+            <div class="form-group">
+                <label>Tên sách *</label>
+                <input type="text" id="b-title" placeholder="Nhập tên sách..." required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tác giả</label>
+                    <input type="text" id="b-author" placeholder="Tên tác giả...">
+                </div>
+                <div class="form-group">
+                    <label>Nhà xuất bản</label>
+                    <input type="text" id="b-publisher" placeholder="Tên nhà xuất bản...">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Danh mục *</label>
+                    <select id="b-category" required style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; outline: none;">
+                        <option value="Văn học">Văn học</option>
+                        <option value="Lịch sử">Lịch sử</option>
+                        <option value="Kỹ năng">Kỹ năng</option>
+                        <option value="Chuyên ngành">Chuyên ngành</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Giá bán (VNĐ) *</label>
+                    <input type="number" id="b-price" placeholder="Ví dụ: 150000" required>
+                </div>
+                <div class="form-group">
+                    <label>Ảnh Sách (Kéo thả hoặc Nhấn)</label>
+                    <div class="upload-box" id="upload-box">
+                        <input type="file" id="b-file" accept="image/*" style="display: none;">
+                        <div id="upload-text">
+                            <i>📁</i>
+                            <span>Kéo thả ảnh vào đây hoặc Nhấn để chọn</span>
+                        </div>
+                        <img id="image-preview" src="" alt="Xem trước" style="display:none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả sản phẩm</label>
+                <textarea id="b-desc" rows="6" placeholder="Nhập bài giới thiệu về cuốn sách..."></textarea>
+            </div>
+
+            <div class="btn-wrapper">
+                <a href="index.html" class="btn-cancel">Hủy bỏ</a>
+                <button type="submit" class="btn-save">🚀 Đăng Bán Ngay</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 1. Kiểm tra bảo mật: Chỉ Admin mới được vào trang này
+        let isAdmin = localStorage.getItem('isAdmin') === 'true';
+        if (!isAdmin) {
+            alert('Bạn không có quyền truy cập trang quản trị này!');
+            window.location.href = 'index.html';
+        }
+
+        // 2. Hàm Thêm sách mới
+        function addNewBook(event) {
+            event.preventDefault(); // Ngăn web load lại
+
+            // Kéo Database sách hiện tại ra
+            let booksData = JSON.parse(localStorage.getItem('shopBooks')) || [];
+
+            // Tạo một cuốn sách mới
+            let newBook = {
+                id: new Date().getTime(), // Tạo ID ngẫu nhiên bằng thời gian hiện tại
+                title: document.getElementById('b-title').value,
+                author: document.getElementById('b-author').value,
+                publisher: document.getElementById('b-publisher').value,
+                category: document.getElementById('b-category').value,
+                price: parseInt(document.getElementById('b-price').value) || 0,
+                // Nếu Admin không nhập link ảnh, dùng ảnh mặc định
+                image: uploadedImageBase64 || "https://via.placeholder.com/300x400?text=Chua+co+anh",
+                desc: document.getElementById('b-desc').value
+            };
+
+            // Nhét sách mới vào ĐẦU danh sách (để nó hiện ra đầu tiên ở trang chủ)
+            booksData.unshift(newBook); 
+            
+            // Lưu lại vào localStorage
+            localStorage.setItem('shopBooks', JSON.stringify(booksData));
+
+            alert('Tuyệt vời! Đã thêm sách mới thành công.');
+            window.location.href = 'index.html'; // Quay về trang chủ xem thành quả
+        }
+
+        // 3. Hàm hiển thị Menu Admin
+        function checkLoginStatus() {
+            let userActions = document.querySelector('.user-actions');
+            userActions.innerHTML = `
+                <div class="user-menu-container">
+                    <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                    <div id="userDropdown" class="dropdown-content">
+                        <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                    </div>
+                </div>`;
+        }
+        function toggleDropdown() { document.getElementById("userDropdown").classList.toggle("show"); }
+        window.onclick = function(e) { if (!e.target.matches('.user-avatar')) document.querySelectorAll('.dropdown-content').forEach(d => d.classList.remove('show')); }
+        function logout() { localStorage.removeItem('isLoggedIn'); localStorage.removeItem('isAdmin'); alert('Đã đăng xuất!'); window.location.href = 'index.html'; }
+
+        // --- XỬ LÝ ẢNH TẢI LÊN (BASE64) ---
+        const uploadBox = document.getElementById('upload-box');
+        const fileInput = document.getElementById('b-file');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadText = document.getElementById('upload-text');
+        let uploadedImageBase64 = ""; // Biến lưu chuỗi ảnh
+
+        // Mở hộp thoại chọn file khi nhấn vào khung
+        uploadBox.addEventListener('click', () => fileInput.click());
+
+        // Xử lý kéo thả
+        uploadBox.addEventListener('dragover', (e) => { e.preventDefault(); uploadBox.classList.add('dragover'); });
+        uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('dragover'));
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault(); uploadBox.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) processFile(e.dataTransfer.files[0]);
+        });
+
+        // Xử lý khi chọn file từ máy
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) processFile(e.target.files[0]);
+        });
+
+        // Đọc file thành Base64
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) { alert('Vui lòng chọn file hình ảnh hợp lệ!'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageBase64 = e.target.result; // Lưu chuỗi Base64
+                imagePreview.src = uploadedImageBase64; // Hiện ảnh xem trước
+                imagePreview.style.display = 'block';
+                uploadText.style.display = 'none'; // Ẩn dòng chữ đi
+            };
+            reader.readAsDataURL(file);
+        }
+        checkLoginStatus();
+    </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đơn Hàng - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f8f9fa; padding-top: 130px; }
+
+        /* ================== CSS FLOATING HEADER ================== */
+        .floating-header { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 98%; max-width: none; background-color: rgba(255, 156, 156, 0.85); border-radius: 40px; padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .header-top { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .floating-header .user-actions { position: absolute; right: 0; }
+        .floating-header .logo { font-size: 26px; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .header-bottom { display: flex; justify-content: center; gap: 50px; align-items: center; border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+        .header-bottom a { text-decoration: none; color: white; font-weight: bold; font-size: 14px; transition: all 0.3s ease; }
+
+        /* ================== CSS AVATAR & DROPDOWN ================== */
+        .user-menu-container { position: relative; display: inline-block; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid white; object-fit: cover; }
+        .dropdown-content { display: none; position: absolute; right: 0; top: 50px; background-color: white; min-width: 160px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); border-radius: 8px; z-index: 1001; overflow: hidden; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a { color: #333 !important; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #f1f1f1; font-size: 14px; }
+        .dropdown-content a:hover { background-color: #f8d7da; color: #dc3545 !important; }
+
+        /* ================== CSS BẢNG QUẢN LÝ ĐƠN HÀNG ================== */
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .page-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px; }
+        .page-title { color: #dc3545; font-size: 24px; text-transform: uppercase; }
+        .total-revenue { font-size: 18px; font-weight: bold; color: #28a745; background: #e8f5e9; padding: 10px 20px; border-radius: 8px; }
+
+        .order-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .order-table th { background-color: #f1f1f1; padding: 15px; text-align: left; color: #333; border-bottom: 2px solid #ddd; }
+        .order-table td { padding: 15px; border-bottom: 1px solid #eaeaea; vertical-align: middle; color: #555; }
+        .order-table tr:hover { background-color: #fdfdfd; }
+        
+        .customer-name { font-weight: bold; color: #0056b3; }
+        .book-title { font-weight: bold; color: #333; }
+        .qty-badge { background: #17a2b8; color: white; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .price-text { color: #dc3545; font-weight: bold; }
+        .empty-msg { text-align: center; padding: 40px; color: #999; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions"></div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ QUẢN TRỊ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2 class="page-title">📦 Danh Sách Đơn Hàng</h2>
+            <div class="total-revenue">Tổng doanh thu: <span id="revenue-amount">0 ₫</span></div>
+        </div>
+
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Khách hàng</th>
+                    <th>Email liên hệ</th>
+                    <th>Ngày đặt</th>
+                    <th>Sách đã đặt mua</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody id="order-list">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Bảo mật: Chặn người dùng thường vào trang này
+        let isAdmin = localStorage.getItem('isAdmin') === 'true';
+        if (!isAdmin) {
+            alert('Cảnh báo: Khu vực này chỉ dành cho Quản trị viên!');
+            window.location.href = 'index.html';
+        }
+
+        // 2. Kéo dữ liệu từ Hệ thống ra để phân tích
+        let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+        let booksData = JSON.parse(localStorage.getItem('shopBooks')) || [];
+        
+        let orderList = document.getElementById('order-list');
+        let totalRevenue = 0;
+        let hasOrder = false;
+
+        // 3. Vòng lặp "thần thánh": Quét qua tất cả khách hàng -> Quét qua túi đồ đã mua của họ
+        usersDB.forEach(user => {
+            if (user.boughtBooks && user.boughtBooks.length > 0) {
+                hasOrder = true;
+                
+                user.boughtBooks.forEach(item => {
+                    // Tìm thông tin giá tiền và tên sách dựa trên ID sách đã mua
+                    let bookInfo = booksData.find(b => b.id === item.id);
+                    
+                    if (bookInfo) {
+                        let itemTotal = bookInfo.price * item.quantity;
+                        totalRevenue += itemTotal; // Cộng dồn tiền vào tổng doanh thu
+
+                        orderList.innerHTML += `
+                            <tr>
+                                <td class="customer-name">👤 ${user.name}</td>
+                                <td>${user.email}</td>
+                                <td>${item.date || '---'}</td>
+                                <td class="book-title">📖 ${bookInfo.title}</td>
+                                <td><span class="qty-badge">x${item.quantity}</span></td>
+                                <td class="price-text">${itemTotal.toLocaleString('vi-VN')} ₫</td>
+                            </tr>
+                        `;
+                    }
+                });
+            }
+        });
+
+        // Xử lý khi chưa có ai mua hàng
+        if (!hasOrder) {
+            orderList.innerHTML = `<tr><td colspan="5" class="empty-msg">Chưa có đơn hàng nào được đặt. Hãy chờ thêm nhé Sếp!</td></tr>`;
+        }
+
+        // Cập nhật tổng doanh thu lên góc phải
+        document.getElementById('revenue-amount').innerText = totalRevenue.toLocaleString('vi-VN') + ' ₫';
+
+        // 4. Các hàm Menu Admin tiêu chuẩn
+        function checkLoginStatus() {
+            let userActions = document.querySelector('.user-actions');
+            userActions.innerHTML = `
+                <div class="user-menu-container">
+                    <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                    <div id="userDropdown" class="dropdown-content">
+                        <a href="quan-ly-don.html">📦 Quản lý đơn hàng</a>
+                        <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                    </div>
+                </div>`;
+        }
+        function toggleDropdown() { document.getElementById("userDropdown").classList.toggle("show"); }
+        window.onclick = function(e) { if (!e.target.matches('.user-avatar')) document.querySelectorAll('.dropdown-content').forEach(d => d.classList.remove('show')); }
+        function logout() { localStorage.removeItem('isLoggedIn'); localStorage.removeItem('isAdmin'); alert('Đã đăng xuất!'); window.location.href = 'index.html'; }
+
+        checkLoginStatus();
+    </script>
+</body>
+</html>

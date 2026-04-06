@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiệu Sách Xuân Biển - Bài Tập Lớn Web</title>
+    <style>
+        /* ================== CSS THANH LỌC DANH MỤC ================== */
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .btn-category {
+            padding: 10px 25px;
+            background-color: #fff;
+            color: #333;
+            border: 2px solid #eaeaea;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .btn-category:hover, .btn-category.active {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        /* ================== CSS CƠ BẢN ================== */
+        html { scroll-behavior: smooth; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { 
+            background-color: #f8f9fa; 
+            padding-top: 130px; /* Giảm nhẹ để phù hợp với chiều cao menu mới */
+        }
+
+        /* ================== CSS FLOATING HEADER (Đã cập nhật) ================== */
+        .admin-actions-left {
+            position: absolute;
+            left: 0;
+            display: flex;
+            gap: 10px; /* Khoảng cách giữa 2 nút */
+        }
+        .admin-btn {
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: 0.3s;
+            display: none; /* Mặc định ẩn */
+        }
+        .admin-btn:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+        .btn-reset { background-color: #ffc107; color: #333; }
+        .btn-add { background-color: #28a745; color: white; }
+
+
+        .floating-header {
+            position: fixed; 
+            top: 20px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 98%; /* Sát 2 bên hơn */
+            max-width: none; /* Không giới hạn chiều rộng */
+            background-color: rgba(255, 156, 156, 0.85); /* Màu xanh lơ, mờ nhìn xuyên được */
+            border-radius: 40px; 
+            padding: 10px 20px; /* Chiều cao bé lại */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            z-index: 1000; 
+            display: flex;
+            flex-direction: column;
+            gap: 10px; /* Giảm khoảng cách giữa 2 dòng */
+        }
+
+        /* ================== CSS AVATAR & DROPDOWN ================== */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%; /* Bo tròn ảnh thành hình tròn */
+            cursor: pointer;
+            border: 2px solid white;
+            object-fit: cover;
+            transition: 0.3s;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Menu ẩn mặc định */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1001;
+            overflow: hidden;
+        }
+
+        /* Hiển thị khi có class 'show' */
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #333 !important;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8d7da;
+            color: #dc3545 !important;
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        /* Dòng trên: Logo ở giữa, User Actions ở phải */
+        .header-top {
+            display: flex;
+            justify-content: center; /* Đưa các thành phần bên trong ra giữa */
+            align-items: center;
+            position: relative; /* Làm mốc cho phần user-actions căn theo */
+            width: 100%;
+        }
+
+        /* Đẩy cụm Giỏ hàng / Đăng nhập sang sát mép phải */
+        .floating-header .user-actions {
+            position: absolute;
+            right: 0;
+        }
+
+        .floating-header .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            /* Logo tự động nằm giữa nhờ lệnh justify-content: center ở trên */
+        }
+
+        .floating-header .user-actions a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        
+        /* CSS cho dấu gạch thẳng màu trắng mờ */
+        .floating-header .user-actions span {
+            color: white;
+            opacity: 0.6;
+            margin: 0 3px;
+        }
+        
+        .floating-header .user-actions a:hover { 
+            text-decoration: underline; 
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: center; /* Đưa các nút gom lại vào giữa */
+            gap: 50px; /* Khoảng cách giữa các nút (bạn có thể tăng/giảm số 50px này tùy ý) */
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.6); 
+            padding-top: 10px; 
+        }
+
+        .header-bottom a {
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 14px; /* Giảm nhẹ cỡ chữ menu */
+            transition: all 0.3s ease;
+        }
+
+        .header-bottom a:hover {
+            color: #ffe600; 
+            transform: translateY(-2px); 
+        }
+
+        /* ================== CSS BANNER & SẢN PHẨM ================== */
+        .banner { 
+            max-width: 1200px; 
+            margin: 0 auto 40px auto; 
+            /* Đã xóa màu nền hồng và các lệnh căn chữ cũ */
+        }
+        
+        .banner img {
+            width: 100%; /* Giúp ảnh luôn vừa khít với khung 1200px */
+            height: auto; /* Tự động co giãn chiều cao theo tỷ lệ gốc */
+            border-radius: 15px; /* Bo tròn các góc của ảnh cho hiện đại */
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1); /* Đổ bóng nhẹ làm nổi bật banner */
+            display: block; /* Tránh bị dư viền trắng nhỏ ở dưới đáy ảnh */
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px 0; }
+        
+        /* Fix lỗi trượt xuống bị dính sát mép trên */
+        #sach-moi { scroll-margin-top: 140px; }
+        
+        .section-title { font-size: 22px; color: #333; margin-bottom: 20px; border-bottom: 3px solid #dc3545; display: inline-block; padding-bottom: 5px; text-transform: uppercase; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .product-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #eaeaea; text-align: center; transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: #dc3545; }
+        .product-image { width: 100%; height: 260px; object-fit: cover; margin-bottom: 15px; border-radius: 4px; }
+        .product-title { font-size: 15px; margin-bottom: 10px; color: #333; height: 40px; overflow: hidden; }
+        .product-price { color: #dc3545; font-weight: bold; font-size: 18px; margin-bottom: 15px; }
+        .btn-add-cart { padding: 10px; width: 100%; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-add-cart:hover { background-color: #218838; }
+        /* ================== CSS TIÊU ĐỀ & THANH TÌM KIẾM ================== */
+        .section-header {
+            display: flex;
+            align-items: center; /* Căn giữa 2 thành phần theo chiều dọc */
+            position: relative; /* Làm mốc để căn giữa thanh tìm kiếm */
+            margin-bottom: 30px;
+        }
+
+        .section-header .section-title {
+            margin-bottom: 0; /* Bỏ khoảng cách dưới của tiêu đề cũ */
+        }
+
+        .search-bar-inline {
+            
+            position: absolute;
+            left: 50%; /* Đẩy ra giữa khung */
+            transform: translateX(-50%); /* Căn chuẩn tâm 100% */
+            display: flex;
+            border-radius: 25px; /* Bo tròn thanh tìm kiếm */
+            overflow: hidden; /* Giữ màu nền không bị tràn góc bo */
+            border: 1.5px solid #eaeaea; /* Viền xám mặc định */
+            background-color: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1); /* Đổ bóng nhẹ cho đẹp */
+            transition: border-color 0.3s; /* Hiệu ứng chuyển màu mượt */
+        }
+        .search-bar-inline:focus-within {
+            border-color: #dc3545;
+        }
+
+        .search-bar-inline input {
+            padding: 12px 20px;
+            width: 350px;
+            border: none; /* Xóa viền góc cạnh của input */
+            outline: none; /* Xóa viền xanh mặc định của trình duyệt */
+            font-size: 15px;
+            background: transparent;
+        }
+
+        .search-bar-inline button {
+            padding: 12px 30px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .search-bar-inline button:hover {
+            background-color: #c82333;
+        }
+        .product-card a {
+            text-decoration: none;
+            color: inherit; /* Kế thừa màu chữ xám đen mặc định của trang */
+            display: block; /* Giúp thẻ a bao trọn vẹn khu vực ảnh và chữ */
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="admin-actions-left">
+                <button id="admin-reset-btn" class="admin-btn btn-reset" onclick="resetShopBooks()">🔄 Khôi phục gốc</button>
+                <button id="admin-add-btn" class="admin-btn btn-add" onclick="window.location.href='them-sach.html'">➕ Thêm Sách Mới</button>
+            </div>
+
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions">
+                <a href="dang-nhap.html">Đăng nhập</a>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ</a>
+            <a href="#sach-moi">SẢN PHẨM</a>
+            <a href="sach-ban-chay.html">SÁCH BÁN CHẠY</a>
+            <a href="lien-he.html">LIÊN HỆ</a>
+        </div>
+    </nav>
+
+    <div class="banner">
+        <img src="images\banner.png" alt="Banner Hiệu Sách Xuân Biển">
+    </div>
+
+    <div class="container" id="sach-moi">
+            <div class="section-header">
+                <h2 class="section-title">CÁC LOẠI SÁCH</h2>
+                
+                <div class="search-bar-inline">
+                    <input type="text" id="searchInput" onkeyup="filterBooks()" placeholder="Nhập tên sách, tác giả...">
+                    <button>Tìm</button>
+                </div>
+            </div>
+    <div class="category-filter" id="category-filter">
+            <button class="btn-category active" onclick="filterByCategory('Tất cả', this)">Tất cả</button>
+            <button class="btn-category" onclick="filterByCategory('Văn học', this)">Văn học</button>
+            <button class="btn-category" onclick="filterByCategory('Lịch sử', this)">Lịch sử</button>
+            <button class="btn-category" onclick="filterByCategory('Kỹ năng', this)">Kỹ năng</button>
+            <button class="btn-category" onclick="filterByCategory('Chuyên ngành', this)">Chuyên ngành</button>
+    </div>
+    <div class="product-grid">
+    </div>
+    <script>
+        let currentCategory = 'Tất cả';
+        let currentSearchTerm = '';
+        const defaultBooks = [
+            { id: 1, title: "Như Cây Phong Ba Trên Đảo Hoàng Sa", author: "Lê Văn Chương", publisher: "NXB Trẻ", price: 4200, category: "Văn học", image: "images/sach1.jpg", desc: "Cuốn sách tái hiện lại những khó khăn..." },
+            { id: 2, title: "Lịch Sử Văn Hóa Thế Giới", author: "Nhiều tác giả", publisher: "NXB Giáo Dục", price: 9800, category: "Lịch sử", image: "images/sach2.jpg", desc: "Một cái nhìn toàn cảnh về những nền văn hóa..." },
+            { id: 3, title: "Xử Lý Nước Cấp Sinh Hoạt Và Công Nghiệp", author: "Nguyễn Ngọc Thi", publisher: "Xây Dựng", price: 25500, category: "Chuyên ngành", image: "images/sach3.jpg", desc: "Tài liệu tham khảo thiết yếu cho sinh viên..." },
+            { id: 4, title: "Tổng Bí Thư Trường Chinh", author: "Nhiều tác giả", publisher: "NXB Chính trị", price: 108000, category: "Lịch sử", image: "images/sach4.jpg", desc: "Tiểu sử và những cống hiến to lớn..." },
+            { id: 5, title: "Đắc Nhân Tâm", author: "Dale Carnegie", publisher: "NXB Tổng Hợp", price: 85000, category: "Kỹ năng", image: "images/sach5.jpg", desc: "Cuốn sách kỹ năng giao tiếp và thu phục..." },
+            { id: 6, title: "Nhà Giả Kim", author: "Paulo Coelho", publisher: "NXB Hội Nhà Văn", price: 79000, category: "Văn học", image: "images/sach6.jpg", desc: "Hành trình theo đuổi ước mơ..." },
+            { id: 7, title: "Lược Sử Loài Người", author: "Yuval Noah Harari", publisher: "NXB Tri Thức", price: 150000, category: "Lịch sử", image: "images/sach7.jpg", desc: "Hành trình vĩ đại từ loài vượn..." },
+            { id: 8, title: "Nghĩ Giàu Làm Giàu", author: "Napoleon Hill", publisher: "NXB Lao Động", price: 95000, category: "Kỹ năng", image: "images/sach8.jpg", desc: "13 nguyên tắc nghĩ giàu làm giàu..." },
+            { id: 9, title: "Tội Ác Và Hình Phạt", author: "Fyodor Dostoevsky", publisher: "NXB Văn Học", price: 110000, category: "Văn học", image: "images/sach9.jpg", desc: "Kiệt tác văn học Nga phân tích sâu sắc..." },
+            { id: 10, title: "Hai Số Phận", author: "Jeffrey Archer", publisher: "NXB Văn Học", price: 125000, category: "Văn học", image: "images/sach10.jpg", desc: "Câu chuyện lôi cuốn về hai người đàn ông..." },
+            { id: 11, title: "Cuốn Theo Chiều Gió", author: "Margaret Mitchell", publisher: "NXB Văn Học", price: 145000, category: "Văn học", image: "images/sach11.jpg", desc: "Thiên tình sử kinh điển thời nội chiến..." },
+            { id: 12, title: "Không Gia Đình", author: "Hector Malot", publisher: "NXB Kim Đồng", price: 98000, category: "Văn học", image: "images/sach12.jpg", desc: "Cuộc phiêu lưu cảm động của cậu bé Remi..." },
+            { id: 13, title: "Dế Mèn Phiêu Lưu Ký", author: "Tô Hoài", publisher: "NXB Kim Đồng", price: 45000, category: "Văn học", image: "images/sach13.jpg", desc: "Tác phẩm văn học thiếu nhi kinh điển của Việt Nam, kể về cuộc phiêu lưu của chú Dế Mèn dũng cảm." },
+            { id: 14, title: "Số Đỏ", author: "Vũ Trọng Phụng", publisher: "NXB Văn Học", price: 55000, category: "Văn học", image: "images/sach14.jpg", desc: "Tiểu thuyết trào phúng xuất sắc phê phán thói rởm đời của xã hội thượng lưu Việt Nam thời Pháp thuộc." },
+            { id: 15, title: "Tuổi Trẻ Đáng Giá Bao Nhiêu", author: "Rosie Nguyễn", publisher: "NXB Hội Nhà Văn", price: 80000, category: "Kỹ năng", image: "images/sach15.jpg", desc: "Cuốn sách truyền cảm hứng mạnh mẽ giúp các bạn trẻ tìm thấy định hướng và đam mê trong cuộc sống." },
+            { id: 16, title: "Cà Phê Cùng Tony", author: "Tony Buổi Sáng", publisher: "NXB Trẻ", price: 85000, category: "Kỹ năng", image: "images/sach16.jpg", desc: "Tập hợp những bài viết hài hước nhưng vô cùng sâu sắc về kỹ năng sống, đạo đức và tư duy khởi nghiệp." },
+            { id: 17, title: "Đại Việt Sử Ký Toàn Thư", author: "Ngô Sĩ Liên", publisher: "NXB Thời Đại", price: 250000, category: "Lịch sử", image: "images/sach17.jpg", desc: "Bộ quốc sử vĩ đại của Việt Nam, ghi chép lại lịch sử dân tộc từ thời Hồng Bàng đến thời Hậu Lê." },
+            { id: 18, title: "Sử Việt - 12 Khúc Tráng Ca", author: "Dũng Phan", publisher: "NXB Hội Nhà Văn", price: 95000, category: "Lịch sử", image: "images/sach18.jpg", desc: "Góc nhìn mới mẻ và đầy cảm xúc về 12 nhân vật, sự kiện lịch sử hào hùng của dân tộc Việt Nam." },
+            { id: 19, title: "Sức Mạnh Của Thói Quen", author: "Charles Duhigg", publisher: "NXB Tổng Hợp", price: 110000, category: "Kỹ năng", image: "images/sach19.jpg", desc: "Giải mã khoa học về thói quen và cách chúng ta có thể thay đổi chúng để đạt được thành công." },
+            { id: 20, title: "Clean Code - Mã Sạch", author: "Robert C. Martin", publisher: "NXB Khoa Học Kỹ Thuật", price: 180000, category: "Chuyên ngành", image: "images/sach20.jpg", desc: "Bí kíp gối đầu giường của mọi lập trình viên phần mềm để viết ra những dòng code sạch, dễ đọc và dễ bảo trì." },
+            { id: 21, title: "Thiết Kế Cơ Sở Dữ Liệu", author: "Nhiều tác giả", publisher: "NXB Thông Tin", price: 60000, category: "Chuyên ngành", image: "images/sach21.jpg", desc: "Giáo trình chuẩn cung cấp kiến thức nền tảng về hệ quản trị cơ sở dữ liệu quan hệ." },
+            { id: 22, title: "Trí Tuệ Nhân Tạo Cơ Bản", author: "Stuart Russell", publisher: "NXB Bách Khoa", price: 120000, category: "Chuyên ngành", image: "images/sach22.jpg", desc: "Khám phá các thuật toán học máy, mạng nơ-ron và những ứng dụng thực tế của AI hiện đại." },
+            { id: 23, title: "Ông Già Và Biển Cả", author: "Ernest Hemingway", publisher: "NXB Văn Học", price: 65000, category: "Văn học", image: "images/sach23.jpg", desc: "Bản anh hùng ca về cuộc chiến không khoan nhượng giữa con người và thiên nhiên hùng vĩ." },
+            { id: 24, title: "Tư Duy Nhanh Và Chậm", author: "Daniel Kahneman", publisher: "NXB Thế Giới", price: 135000, category: "Kỹ năng", image: "images/sach24.jpg", desc: "Phân tích sâu sắc về hai hệ thống tư duy chi phối mọi quyết định của con người." }
+        
+        ];
+
+        if (!localStorage.getItem('shopBooks')) {
+            localStorage.setItem('shopBooks', JSON.stringify(defaultBooks));
+        }
+
+        let booksData = JSON.parse(localStorage.getItem('shopBooks'));
+        function filterBooks() {
+            currentSearchTerm = document.getElementById('searchInput').value;
+            applyFilters();
+        }
+        // Hàm cập nhật chữ hiển thị trên giỏ hàng
+        // Script nâng cấp - Dán vào cả index.html và chi-tiet-san-pham.html
+        function updateCartDisplay() {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    
+            let cartNav = document.getElementById('cart-count');
+            // Chỉ cập nhật nếu tìm thấy thẻ (nghĩa là khi đã đăng nhập)
+            if (cartNav) {
+                cartNav.innerText = `🛒 Giỏ hàng (${totalCount})`;
+            }
+        }
+
+        function addToCart(bookId, quantity) {
+            // 1. KIỂM TRA ĐĂNG NHẬP
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn !== 'true') {
+                alert('Bạn cần đăng nhập vào tài khoản để thêm sản phẩm vào giỏ hàng!');
+                window.location.href = 'dang-nhap.html'; // Chuyển hướng sang trang đăng nhập
+                return; // Lệnh này giúp dừng ngay lập tức, không chạy phần code thêm vào giỏ ở dưới
+            }
+
+            // 2. NẾU ĐÃ ĐĂNG NHẬP THÌ CHO PHÉP THÊM VÀO GIỎ
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            
+            let existingItem = cart.find(item => item.id === bookId);
+            if (existingItem) {
+                existingItem.quantity += quantity; 
+            } else {
+                cart.push({ id: bookId, quantity: quantity }); 
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            updateCartDisplay();
+            alert('Đã thêm sản phẩm vào giỏ hàng thành công!');
+        }
+        // Kiểm tra trạng thái đăng nhập để đổi nút trên thanh menu
+        function checkLoginStatus() {
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            let isAdmin = localStorage.getItem('isAdmin') === 'true';
+            let userActions = document.querySelector('.user-actions');
+            let resetBtn = document.getElementById('admin-reset-btn'); // Nút này chỉ có ở index.html
+    
+            if (isLoggedIn === 'true') {
+                let menuHtml = ``;
+                if (isAdmin) {
+                    // CỤM NÚT ADMIN: Bật các nút sửa/xóa/thêm
+                    let resetBtn = document.getElementById('admin-reset-btn');
+                    let addBtn = document.getElementById('admin-add-btn');
+                    if(resetBtn) resetBtn.style.display = 'block'; 
+                    if(addBtn) addBtn.style.display = 'block'; 
+                    
+                    // MENU DROPDOWN CỦA ADMIN: THÊM NÚT QUẢN LÝ ĐƠN VÀO ĐÂY
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="quan-ly-don.html">📦 Quản lý đơn hàng</a>
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                } else {
+                    // ==========================================
+                    // DÀNH CHO USER THƯỜNG: Giữ nguyên avatar.png
+                    // ==========================================
+                    if(resetBtn) resetBtn.style.display = 'none'; 
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/avatar.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="gio-hang.html">🛒 Giỏ hàng</a>
+                                <a href="sach-da-mua.html">📖 Sách đã mua</a>
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                }
+                userActions.innerHTML = menuHtml;
+            } else {
+                if(resetBtn) resetBtn.style.display = 'none'; 
+            }
+        }
+
+        // Hàm bật/tắt menu khi nhấn vào ảnh
+        function toggleDropdown() {
+            document.getElementById("userDropdown").classList.toggle("show");
+        }
+
+        // Tự động đóng menu nếu người dùng nhấn ra ngoài ảnh
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-avatar')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        // Hàm xử lý đăng xuất an toàn (Cất giỏ hàng vào tài khoản)
+        function logout() {
+            // 1. Lấy thông tin email đang đăng nhập và giỏ hàng hiện tại
+            let currentEmail = localStorage.getItem('currentUserEmail');
+            let currentCart = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+            // 2. Tìm tài khoản trong Database ảo và lưu giỏ hàng vào đó
+            if (currentEmail) {
+                let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+                let userIndex = usersDB.findIndex(user => user.email === currentEmail);
+                
+                if (userIndex !== -1) {
+                    usersDB[userIndex].cart = currentCart; // Lưu toàn bộ sách vào tài khoản
+                    localStorage.setItem('usersDB', JSON.stringify(usersDB)); // Khóa lại vào bộ nhớ
+                }
+            }
+
+            // 3. Xóa sạch dấu vết để người khác dùng máy không thấy
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('currentUserName');
+            localStorage.removeItem('currentUserEmail');
+            localStorage.removeItem('cartItems'); 
+            
+            alert('Bạn đã đăng xuất!');
+            window.location.reload(); 
+        }
+
+        function renderBooks(dataToRender = booksData) {
+            let isAdmin = localStorage.getItem('isAdmin') === 'true';
+            let grid = document.querySelector('.product-grid');
+            grid.innerHTML = ''; // Xóa cũ
+
+            if (dataToRender.length === 0) {
+                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center; padding: 30px; font-size: 18px; color: #777;'>Hiện chưa có sách nào thuộc danh mục này.</p>";
+                return;
+            }
+
+            dataToRender.forEach(book => {
+                let actionBtn = isAdmin 
+                    ? `<div style="display:flex; gap:5px;">
+                        <button onclick="editBook(${book.id})" style="background:#ffc107; flex:1; padding:10px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Sửa</button>
+                        <button onclick="deleteBook(${book.id})" style="background:#dc3545; flex:1; padding:10px; border:none; border-radius:4px; color:white; font-weight:bold; cursor:pointer;">Xóa</button>
+                    </div>`
+                    : `<button class="btn-add-cart" onclick="addToCart(${book.id}, 1)">Thêm vào giỏ</button>`;
+
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <a href="chi-tiet-san-pham.html?id=${book.id}">
+                            <img src="${book.image}" class="product-image">
+                            <div class="product-title">${book.title}</div>
+                            <div class="product-price">${(book.price || 0).toLocaleString('vi-VN')} ₫</div>
+                        </a>
+                        ${actionBtn}
+                    </div>`;
+            });
+        }
+
+        function filterByCategory(categoryName, btnElement) {
+            // 1. Đổi màu nút được chọn
+            let buttons = document.querySelectorAll('.btn-category');
+            buttons.forEach(btn => btn.classList.remove('active')); // Xóa màu đỏ các nút khác
+            btnElement.classList.add('active'); // Tô màu đỏ nút vừa bấm
+
+            currentCategory = categoryName;
+            applyFilters();
+        }
+
+// Hàm Xóa sách
+        function deleteBook(id) {
+            if(confirm('Bạn có chắc muốn xóa cuốn sách này?')) {
+                booksData = booksData.filter(b => b.id !== id);
+                localStorage.setItem('shopBooks', JSON.stringify(booksData));
+                renderBooks();
+            }
+        }
+
+// Hàm Sửa sách (Đơn giản nhất là dùng prompt)
+        function editBook(id) {
+            window.location.href = 'sua-sach.html?id=' + id;
+        }
+
+        // Chạy hàm kiểm tra ngay khi load trang
+        checkLoginStatus();
+        renderBooks();
+        // Tự động chạy hàm cập nhật khi vừa vào trang
+        updateCartDisplay();
+        function resetShopBooks() {
+            if(confirm('BẠN CÓ CHẮC CHẮN?\nMọi dữ liệu sửa/xóa sách sẽ bị mất và khôi phục lại mặc định.')) {
+                localStorage.removeItem('shopBooks');
+                location.reload(); 
+            }
+        }
+        function applyFilters() {
+            let filteredData = booksData.filter(book => {
+                // Điều kiện 1: Khớp danh mục
+                let matchCategory = (currentCategory === 'Tất cả' || book.category === currentCategory);
+        
+                // Điều kiện 2: Khớp từ khóa tìm kiếm (tên sách hoặc tác giả)
+                        let matchSearch = book.title.toLowerCase().includes(currentSearchTerm.toLowerCase()) || 
+                                (book.author && book.author.toLowerCase().includes(currentSearchTerm.toLowerCase()));
+        
+                return matchCategory && matchSearch;
+            });
+
+            renderBooks(filteredData);
+        }
+    </script>
+</body>
+</html>

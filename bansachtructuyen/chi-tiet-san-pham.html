@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Sản Phẩm - Xuân Biển Book</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { 
+            background-color: #f8f9fa; 
+            padding-top: 130px; /* Đẩy nội dung xuống */
+        }
+        
+        /* ================== CSS FLOATING HEADER ================== */
+        .floating-header {
+            position: fixed; 
+            top: 20px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 98%; 
+            max-width: none; 
+            background-color: rgba(255, 156, 156, 0.85); 
+            border-radius: 40px; 
+            padding: 10px 20px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            z-index: 1000; 
+            display: flex;
+            flex-direction: column;
+            gap: 10px; 
+        }
+
+        /* ================== CSS AVATAR & DROPDOWN ================== */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%; /* Bo tròn ảnh thành hình tròn */
+            cursor: pointer;
+            border: 2px solid white;
+            object-fit: cover;
+            transition: 0.3s;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Menu ẩn mặc định */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1001;
+            overflow: hidden;
+        }
+
+        /* Hiển thị khi có class 'show' */
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #333 !important;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8d7da;
+            color: #dc3545 !important;
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            position: relative; 
+            width: 100%;
+        }
+
+        .floating-header .user-actions {
+            position: absolute;
+            right: 0;
+        }
+
+        .floating-header .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .floating-header .user-actions a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .floating-header .user-actions span {
+            color: white;
+            opacity: 0.6;
+            margin: 0 3px;
+        }
+        
+        .floating-header .user-actions a:hover { 
+            text-decoration: underline; 
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: center; 
+            gap: 50px; 
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.6); 
+            padding-top: 10px; 
+        }
+
+        .header-bottom a {
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 14px; 
+            transition: all 0.3s ease;
+        }
+
+        .header-bottom a:hover {
+            color: #ffe600; 
+            transform: translateY(-2px); 
+        }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .product-detail-wrapper { display: flex; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); gap: 40px; }
+        .product-image-col { flex: 0 0 350px; text-align: center; }
+        .product-image-col img { width: 100%; border-radius: 4px; border: 1px solid #eaeaea; }
+        
+        .product-info-col { flex: 1; }
+        .product-title { font-size: 28px; color: #333; margin-bottom: 10px; }
+        .product-author { font-size: 16px; color: #666; margin-bottom: 20px; }
+        .product-author span { color: #0056b3; font-weight: bold; }
+        .product-price { font-size: 32px; color: #dc3545; font-weight: bold; margin-bottom: 25px; padding: 15px; background-color: #f8d7da; border-radius: 5px; display: inline-block; }
+        
+        .quantity-selector { display: flex; align-items: center; margin-bottom: 30px; }
+        .quantity-selector label { font-size: 16px; font-weight: bold; margin-right: 15px; }
+        .qty-btn { width: 40px; height: 40px; background-color: #f1f1f1; border: 1px solid #ccc; font-size: 20px; cursor: pointer; }
+        .qty-input { width: 60px; height: 40px; text-align: center; font-size: 16px; border: 1px solid #ccc; border-left: none; border-right: none; }
+        
+        .action-buttons { display: flex; gap: 15px; }
+        .btn-add-cart { padding: 15px 30px; background-color: #ffc107; color: #333; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .btn-buy-now { padding: 15px 40px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        
+        .product-description { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-top: 30px; }
+        .product-description h3 { border-bottom: 2px solid #eaeaea; padding-bottom: 10px; margin-bottom: 20px; }
+        .product-description p { line-height: 1.6; color: #444; margin-bottom: 15px; text-align: justify; }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions">
+                <a href="dang-nhap.html">Đăng nhập</a>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="product-detail-wrapper">
+            <div class="product-image-col">
+                <img id="detail-img" src="" alt="Ảnh sản phẩm">
+            </div>
+            <div class="product-info-col">
+                <h1 id="detail-title" class="product-title">Đang tải...</h1>
+                <div class="product-author">Tác giả: <span id="detail-author">Đang tải...</span> | NXB: <span id="detail-publisher">Đang tải...</span></div>
+                <div id="detail-price" class="product-price">0 ₫</div>
+
+                <div class="quantity-selector">
+                    <label>Số lượng:</label>
+                    <button class="qty-btn" onclick="document.getElementById('qty').value = Math.max(1, parseInt(document.getElementById('qty').value) - 1)">-</button>
+                    <input type="text" id="qty" class="qty-input" value="1" readonly>
+                    <button class="qty-btn" onclick="document.getElementById('qty').value = parseInt(document.getElementById('qty').value) + 1">+</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-add-cart" onclick="addToCart(bookId, parseInt(document.getElementById('qty').value))">Thêm vào giỏ hàng</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-description">
+            <h3>Mô tả sản phẩm</h3>
+            <p id="detail-desc">Đang tải mô tả chi tiết...</p>
+        </div>
+    </div>
+
+<script>
+        // 1. ĐỒNG BỘ KHO SÁCH TỪ HỆ THỐNG (Giống hệt index.html)
+        const defaultBooks = [
+            { id: 1, title: "Như Cây Phong Ba Trên Đảo Hoàng Sa", author: "Lê Văn Chương", publisher: "NXB Trẻ", price: 4200, image: "images/sach1.jpg", desc: "Cuốn sách tái hiện lại những khó khăn và ý chí kiên cường của con người nơi hải đảo xa xôi..." },
+            { id: 2, title: "Lịch Sử Văn Hóa Thế Giới", author: "Nhiều tác giả", publisher: "NXB Giáo Dục", price: 9800, image: "images/sach2.jpg", desc: "Một cái nhìn toàn cảnh về những nền văn hóa vĩ đại đã hình thành nên thế giới ngày nay." },
+            { id: 3, title: "Xử Lý Nước Cấp Sinh Hoạt Và Công Nghiệp", author: "Nguyễn Ngọc Thi", publisher: "Xây Dựng", price: 25500, image: "images/sach3.jpg", desc: "Tài liệu tham khảo thiết yếu cho sinh viên chuyên ngành kỹ thuật môi trường và cấp thoát nước." },
+            { id: 4, title: "Tổng Bí Thư Trường Chinh", author: "Nhiều tác giả", publisher: "NXB Chính trị Quốc gia", price: 108000, image: "images/sach4.jpg", desc: "Tiểu sử và những cống hiến to lớn của Tổng Bí thư Trường Chinh đối với sự nghiệp cách mạng." },
+            { id: 5, title: "Đắc Nhân Tâm", author: "Dale Carnegie", publisher: "NXB Tổng Hợp", price: 85000, image: "images/sach5.jpg", desc: "Cuốn sách kỹ năng giao tiếp và thu phục lòng người bán chạy nhất mọi thời đại." },
+            { id: 6, title: "Nhà Giả Kim", author: "Paulo Coelho", publisher: "NXB Hội Nhà Văn", price: 79000, image: "images/sach6.jpg", desc: "Hành trình theo đuổi ước mơ và lắng nghe trái tim của cậu bé chăn cừu Santiago." },
+            { id: 7, title: "Lược Sử Loài Người", author: "Yuval Noah Harari", publisher: "NXB Tri Thức", price: 150000, image: "images/sach7.jpg", desc: "Hành trình vĩ đại từ loài vượn người tiến hóa trở thành sinh vật thống trị hành tinh." },
+            { id: 8, title: "Nghĩ Giàu Làm Giàu", author: "Napoleon Hill", publisher: "NXB Lao Động", price: 95000, image: "images/sach8.jpg", desc: "13 nguyên tắc nghĩ giàu làm giàu được đúc kết từ những tỷ phú hàng đầu nước Mỹ." },
+            { id: 9, title: "Tội Ác Và Hình Phạt", author: "Fyodor Dostoevsky", publisher: "NXB Văn Học", price: 110000, image: "images/sach9.jpg", desc: "Kiệt tác văn học Nga phân tích sâu sắc tâm lý con người sau khi phạm tội." },
+            { id: 10, title: "Hai Số Phận", author: "Jeffrey Archer", publisher: "NXB Văn Học", price: 125000, image: "images/sach10.jpg", desc: "Câu chuyện lôi cuốn về hai người đàn ông sinh cùng ngày nhưng có xuất thân hoàn toàn đối lập." },
+            { id: 11, title: "Cuốn Theo Chiều Gió", author: "Margaret Mitchell", publisher: "NXB Văn Học", price: 145000, image: "images/sach11.jpg", desc: "Thiên tình sử kinh điển thời nội chiến Mỹ, rực rỡ và đầy bi tráng." },
+            { id: 12, title: "Không Gia Đình", author: "Hector Malot", publisher: "NXB Kim Đồng", price: 98000, image: "images/sach12.jpg", desc: "Cuộc phiêu lưu cảm động của cậu bé Remi và gánh xiếc rong." }
+        ];
+
+        let booksData = JSON.parse(localStorage.getItem('shopBooks')) || defaultBooks;
+
+        // 2. TÌM SÁCH VÀ BƠM DỮ LIỆU LÊN GIAO DIỆN
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookId = parseInt(urlParams.get('id')) || 1; 
+        const selectedBook = booksData.find(book => book.id === bookId);
+
+        if (selectedBook) {
+            document.getElementById('detail-img').src = selectedBook.image;
+            document.getElementById('detail-title').innerText = selectedBook.title;
+            // Dùng logic || để phòng trường hợp sách mới thêm chưa có Tên tác giả
+            document.getElementById('detail-author').innerText = selectedBook.author || "Đang cập nhật";
+            document.getElementById('detail-publisher').innerText = selectedBook.publisher || "Đang cập nhật";
+            document.getElementById('detail-price').innerText = selectedBook.price.toLocaleString('vi-VN') + " ₫";
+            document.getElementById('detail-desc').innerText = selectedBook.desc || "Chưa có mô tả chi tiết.";
+        } else {
+            document.querySelector('.product-detail-wrapper').innerHTML = "<h2>Không tìm thấy sách này! Có thể nó đã bị Admin xóa.</h2>";
+        }
+
+        // 3. XỬ LÝ GIAO DIỆN ADMIN (Ẩn Mua hàng - Hiện Sửa/Xóa)
+        let isAdmin = localStorage.getItem('isAdmin') === 'true';
+        if (isAdmin) {
+            document.querySelector('.quantity-selector').style.display = 'none'; // Giấu phần chọn số lượng
+            document.querySelector('.action-buttons').innerHTML = `
+                <button class="btn-add-cart" style="background-color: #ffc107; color: #000;" onclick="editCurrentBook()">Sửa thông tin</button>
+                <button class="btn-buy-now" style="background-color: #dc3545;" onclick="deleteCurrentBook()">Xóa sách này</button>
+            `;
+        } else {
+            document.querySelector('.action-buttons').innerHTML = `
+                <button class="btn-add-cart" onclick="addToCart(${bookId}, parseInt(document.getElementById('qty').value))">Thêm vào giỏ hàng</button>
+            `;
+        }
+
+        // 4. CÁC HÀM QUẢN TRỊ CỦA ADMIN
+        function editCurrentBook() {
+            if (!selectedBook) return;
+            // Chuyển Admin sang trang sửa sách và mang theo ID của sách hiện tại
+            window.location.href = 'sua-sach.html?id=' + bookId;
+        }
+
+        function deleteCurrentBook() {
+            if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn sách này khỏi cửa hàng?")) {
+                booksData = booksData.filter(b => b.id !== bookId);
+                localStorage.setItem('shopBooks', JSON.stringify(booksData));
+                alert("Đã xóa sách! Đang quay về trang chủ...");
+                window.location.href = 'index.html'; // Xóa xong thì đuổi về trang chủ
+            }
+        }
+
+        // 5. CÁC HÀM CỦA USER VÀ HỆ THỐNG
+        function addToCart(bId, quantity) {
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn !== 'true') {
+                alert('Bạn cần đăng nhập để mua hàng!');
+                window.location.href = 'dang-nhap.html';
+                return;
+            }
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let existingItem = cart.find(item => item.id === bId);
+            if (existingItem) existingItem.quantity += quantity; 
+            else cart.push({ id: bId, quantity: quantity }); 
+            
+            localStorage.setItem('cartItems', JSON.stringify(cart));
+            updateCartDisplay();
+            alert('Đã thêm sản phẩm vào giỏ hàng thành công!');
+        }
+
+        function updateCartDisplay() {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            let cartNav = document.getElementById('cart-count');
+            if (cartNav) cartNav.innerText = `🛒 Giỏ hàng (${totalCount})`;
+        }
+
+        function checkLoginStatus() {
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            let isAdmin = localStorage.getItem('isAdmin') === 'true';
+            let userActions = document.querySelector('.user-actions');
+    
+            if (isLoggedIn === 'true') {
+                let menuHtml = ``;
+                if (isAdmin) {
+                    // ==========================================
+                    // DÀNH CHO ADMIN: Bơm ảnh admin.png vào đây
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                } else {
+                    // ==========================================
+                    // DÀNH CHO USER THƯỜNG: Giữ nguyên avatar.png
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/avatar.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="gio-hang.html">🛒 Giỏ hàng</a>
+                                <a href="sach-da-mua.html">📖 Sách đã mua</a>
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                }
+                userActions.innerHTML = menuHtml;
+            }
+        }
+
+        function toggleDropdown() { document.getElementById("userDropdown").classList.toggle("show"); }
+        window.onclick = function(e) {
+            if (!e.target.matches('.user-avatar')) {
+                document.querySelectorAll('.dropdown-content').forEach(d => d.classList.remove('show'));
+            }
+        }
+
+        function logout() {
+            let currentEmail = localStorage.getItem('currentUserEmail');
+            let currentCart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            if (currentEmail && !isAdmin) { // Chỉ cất giỏ hàng nếu là User thường
+                let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+                let userIndex = usersDB.findIndex(u => u.email === currentEmail);
+                if (userIndex !== -1) {
+                    usersDB[userIndex].cart = currentCart; 
+                    localStorage.setItem('usersDB', JSON.stringify(usersDB)); 
+                }
+            }
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('currentUserName');
+            localStorage.removeItem('currentUserEmail');
+            localStorage.removeItem('cartItems'); 
+            alert('Bạn đã đăng xuất!');
+            window.location.href = 'index.html'; 
+        }
+
+        // Chạy hàm ngay khi load trang
+        checkLoginStatus();
+        updateCartDisplay();
+    </script>
+</body>
+</html>

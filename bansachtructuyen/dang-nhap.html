@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập / Đăng Ký - Bài Tập Lớn Web</title>
+    <style>
+        /* --- CSS Cơ bản --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        
+        /* Căn giữa toàn bộ trang */
+        body { 
+            background-color: #f8f9fa; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; /* Chiều cao bằng 100% màn hình */
+        }
+
+        /* Khung chứa Form */
+        .auth-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Khu vực 2 Tab chuyển đổi */
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: #f1f1f1;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #dc3545;
+            border-bottom: 3px solid #dc3545;
+        }
+        .tab-btn:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        /* Nội dung các Form */
+        .form-content { padding: 30px; }
+        
+        /* Kỹ thuật ẩn hiện: Mặc định ẩn, chỉ hiện khi có class active */
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+
+        /* Style cho các thẻ input */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus { border-color: #dc3545; }
+
+        /* Nút Submit */
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background-color: #c82333; }
+
+        /* Liên kết phụ */
+        .form-footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .form-footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .form-footer a:hover { text-decoration: underline; }
+
+        /* Nút quay lại trang chủ */
+        .back-home {
+            text-align: center;
+            display: block;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-home:hover { color: #dc3545; }
+
+    </style>
+</head>
+<body>
+
+    <div>
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Đăng nhập</button>
+                <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Đăng ký</button>
+            </div>
+
+            <div class="form-content">
+                
+                <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="Nhập địa chỉ email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="login-password" placeholder="Nhập mật khẩu" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Đăng Nhập</button>
+                    <div class="form-footer">
+                        <a href="#">Quên mật khẩu?</a>
+                    </div>
+                </form>
+
+                <form id="form-register" class="auth-form" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Họ và tên</label>
+                        <input type="text" id="reg-name" placeholder="Nhập họ và tên của bạn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="reg-email" placeholder="Nhập địa chỉ email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="reg-password" placeholder="Tạo mật khẩu" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nhập lại mật khẩu</label>
+                        <input type="password" id="reg-confirm" placeholder="Xác nhận lại mật khẩu" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Tạo Tài Khoản</button>
+                </form>
+
+            </div>
+        </div>
+        
+        <a href="index.html" class="back-home">← Quay lại Trang chủ</a>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Lấy các element
+            const formLogin = document.getElementById('form-login');
+            const formRegister = document.getElementById('form-register');
+            const tabLoginBtn = document.getElementById('tab-login');
+            const tabRegisterBtn = document.getElementById('tab-register');
+
+            // Nếu bấm vào tab Đăng ký
+            if (tabName === 'register') {
+                formLogin.classList.remove('active');
+                formRegister.classList.add('active');
+                
+                tabLoginBtn.classList.remove('active');
+                tabRegisterBtn.classList.add('active');
+            } 
+            // Nếu bấm vào tab Đăng nhập
+            else {
+                formRegister.classList.remove('active');
+                formLogin.classList.add('active');
+                
+                tabRegisterBtn.classList.remove('active');
+                tabLoginBtn.classList.add('active');
+            }
+        }
+        // 1. XỬ LÝ ĐĂNG KÝ
+        function handleRegister(event) {
+            event.preventDefault(); // Ngăn web tải lại trang khi bấm submit
+            
+            // Lấy thông tin người dùng nhập
+            let name = document.getElementById('reg-name').value;
+            let email = document.getElementById('reg-email').value;
+            let password = document.getElementById('reg-password').value;
+            let confirm = document.getElementById('reg-confirm').value;
+
+            // Kiểm tra mật khẩu khớp nhau
+            if (password !== confirm) {
+                alert('Mật khẩu xác nhận không trùng khớp!');
+                return;
+            }
+
+            // Kéo "Cơ sở dữ liệu ảo" chứa các tài khoản cũ ra (nếu chưa có thì tạo mảng rỗng [])
+            let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+
+            // Kiểm tra xem email này đã có ai dùng chưa
+            let isExist = usersDB.find(user => user.email === email);
+            if (isExist) {
+                alert('Email này đã được đăng ký, vui lòng dùng email khác!');
+                return;
+            }
+
+            // Lưu tài khoản mới vào kho dữ liệu
+            usersDB.push({ name: name, email: email, password: password });
+            localStorage.setItem('usersDB', JSON.stringify(usersDB));
+
+            alert('Đăng ký thành công! Vui lòng đăng nhập.');
+            
+            // Tự động xóa trắng form và chuyển sang tab đăng nhập
+            document.getElementById('form-register').reset();
+            switchTab('login');
+        }
+
+        // 2. XỬ LÝ ĐĂNG NHẬP (Bản nâng cấp có khôi phục giỏ hàng)
+        function handleLogin(event) {
+            event.preventDefault(); 
+
+            let email = document.getElementById('login-email').value;
+            let password = document.getElementById('login-password').value;
+
+            // 1. Kiểm tra xem có phải Sếp (Admin) không
+            if (email === "admin@gmail.com" && password === "1") {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('isAdmin', 'true'); 
+                localStorage.setItem('currentUserName', 'Quản trị viên');
+                alert('Chào sếp Biển! Hệ thống quản trị đã sẵn sàng.');
+                window.location.href = 'index.html';
+                return; // Kết thúc luôn, không chạy xuống dưới nữa
+            }
+
+            // 2. Nếu không phải Admin, thì đi tìm trong kho tài khoản User
+            let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+            let validUser = usersDB.find(user => user.email === email && user.password === password);
+
+            if (validUser) {
+                // Lưu trạng thái đăng nhập cho User thường
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('isAdmin', 'false'); 
+                localStorage.setItem('currentUserName', validUser.name); 
+                localStorage.setItem('currentUserEmail', validUser.email); 
+                
+                // KÉO GIỎ HÀNG CŨ CỦA TÀI KHOẢN NÀY RA (NẾU CÓ)
+                if (validUser.cart) {
+                    localStorage.setItem('cartItems', JSON.stringify(validUser.cart));
+                } else {
+                    localStorage.setItem('cartItems', JSON.stringify([])); 
+                }
+
+                alert('Xin chào ' + validUser.name + '! Bạn đã đăng nhập thành công.');
+                window.location.href = 'index.html'; 
+            } else {
+                alert('Sai email hoặc mật khẩu! Vui lòng kiểm tra lại.');
+            }
+        }
+    </script>
+
+</body>
+</html>

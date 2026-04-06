@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chỉnh Sửa Sách - Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f8f9fa; padding-top: 150px; }
+
+        /* ================== CSS FLOATING HEADER ================== */
+        .floating-header { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: 98%; background-color: rgba(255, 156, 156, 0.85); border-radius: 40px; padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .header-top { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .floating-header .user-actions { position: absolute; right: 0; }
+        .floating-header .logo { font-size: 26px; font-weight: bold; color: white; }
+        .header-bottom { display: flex; justify-content: center; gap: 50px; border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+        .header-bottom a { text-decoration: none; color: white; font-weight: bold; font-size: 14px; }
+        
+        .user-menu-container { position: relative; display: inline-block; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid white; object-fit: cover; }
+        .dropdown-content { display: none; position: absolute; right: 0; top: 50px; background-color: white; min-width: 160px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); border-radius: 8px; z-index: 1001; overflow: hidden; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content a { color: #333 !important; padding: 12px 16px; text-decoration: none; display: block; border-bottom: 1px solid #f1f1f1; }
+
+        /* ================== CSS FORM CHỈNH SỬA ================== */
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .page-title { color: #dc3545; margin-bottom: 30px; text-align: center; font-size: 24px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; outline: none; transition: 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { border-color: #dc3545; box-shadow: 0 0 5px rgba(220,53,69,0.2); }
+        
+        .form-row { display: flex; gap: 20px; }
+        .form-row .form-group { flex: 1; }
+
+        .btn-wrapper { display: flex; gap: 15px; margin-top: 30px; }
+        .btn-save { flex: 2; background-color: #28a745; color: white; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .btn-save:hover { background-color: #218838; }
+        .btn-cancel { flex: 1; background-color: #6c757d; color: white; padding: 15px; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; text-align: center; text-decoration: none; }
+        .btn-cancel:hover { background-color: #5a6268; }
+        /* ================== CSS KHUNG UPLOAD ẢNH ================== */
+        .upload-box {
+            border: 2px dashed #ccc;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fcfcfc;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+        }
+        .upload-box.dragover {
+            border-color: #28a745;
+            background-color: #e8f5e9;
+        }
+        .upload-box img {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 4px;
+            object-fit: contain;
+            margin-top: 10px;
+        }
+        #upload-text { color: #666; font-size: 14px; pointer-events: none; }
+        #upload-text i { font-size: 24px; display: block; margin-bottom: 5px; color: #28a745; font-style: normal; }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions"><a href="dang-nhap.html">Đăng nhập</a></div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">⚙️ Cập Nhật Thông Tin Sách</h2>
+        
+        <form id="edit-form" onsubmit="saveBookInfo(event)">
+            <div class="form-group">
+                <label>Tên sách *</label>
+                <input type="text" id="b-title" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tác giả</label>
+                    <input type="text" id="b-author">
+                </div>
+                <div class="form-group">
+                    <label>Nhà xuất bản</label>
+                    <input type="text" id="b-publisher">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Giá bán (VNĐ) *</label>
+                    <input type="number" id="b-price" required>
+                </div>
+                <div class="form-group">
+                    <label>Ảnh Sách (Kéo thả hoặc Nhấn tải lên)</label>
+                    <div class="upload-box" id="upload-box">
+                        <input type="file" id="b-file" accept="image/*" style="display: none;">
+                        <div id="upload-text">
+                            <i>📁</i>
+                            <span>Kéo thả ảnh hoặc Nhấn để chọn</span>
+                        </div>
+                        <img id="image-preview" src="" alt="Xem trước" style="display:none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả sản phẩm</label>
+                <textarea id="b-desc" rows="6" placeholder="Nhập bài giới thiệu về cuốn sách..."></textarea>
+            </div>
+
+            <div class="btn-wrapper">
+                <a href="#" id="btn-cancel" class="btn-cancel">Hủy bỏ</a>
+                <button type="submit" class="btn-save">💾 Lưu Thay Đổi</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 1. Kiểm tra quyền Admin
+        let isAdmin = localStorage.getItem('isAdmin') === 'true';
+        if (!isAdmin) {
+            alert('Bạn không có quyền truy cập trang quản trị này!');
+            window.location.href = 'index.html';
+        }
+
+        // 2. Lấy dữ liệu sách hiện tại
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookId = parseInt(urlParams.get('id'));
+        let booksData = JSON.parse(localStorage.getItem('shopBooks')) || [];
+        let bookIndex = booksData.findIndex(b => b.id === bookId);
+
+        // --- KHAI BÁO CÁC BIẾN XỬ LÝ ẢNH ---
+        const uploadBox = document.getElementById('upload-box');
+        const fileInput = document.getElementById('b-file');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadText = document.getElementById('upload-text');
+        let uploadedImageBase64 = ""; // Chứa dữ liệu ảnh cũ hoặc ảnh mới
+
+        // Bắt sự kiện tải ảnh
+        uploadBox.addEventListener('click', () => fileInput.click());
+        uploadBox.addEventListener('dragover', (e) => { e.preventDefault(); uploadBox.classList.add('dragover'); });
+        uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('dragover'));
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault(); uploadBox.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) processFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) processFile(e.target.files[0]);
+        });
+
+        // Hàm chuyển file ảnh thành chuỗi ký tự
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) { alert('Vui lòng chọn file hình ảnh hợp lệ!'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageBase64 = e.target.result; // Lưu ảnh mới
+                imagePreview.src = uploadedImageBase64;
+                imagePreview.style.display = 'block';
+                uploadText.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 3. ĐIỀN DỮ LIỆU CŨ VÀO FORM
+        if (bookIndex === -1) {
+            alert('Không tìm thấy sách trong hệ thống!');
+            window.location.href = 'index.html';
+        } else {
+            let book = booksData[bookIndex];
+            document.getElementById('b-title').value = book.title || '';
+            document.getElementById('b-author').value = book.author || '';
+            document.getElementById('b-publisher').value = book.publisher || '';
+            document.getElementById('b-price').value = book.price || '';
+            document.getElementById('b-desc').value = book.desc || '';
+            
+            // Xử lý hiển thị sẵn ảnh cũ nếu có
+            uploadedImageBase64 = book.image || '';
+            if (uploadedImageBase64) {
+                imagePreview.src = uploadedImageBase64;
+                imagePreview.style.display = 'block'; // Hiện ảnh cũ
+                uploadText.style.display = 'none';    // Ẩn chữ "Kéo thả vào đây"
+            }
+            
+            document.getElementById('btn-cancel').href = `chi-tiet-san-pham.html?id=${bookId}`;
+        }
+
+        // 4. LƯU THAY ĐỔI
+        function saveBookInfo(event) {
+            event.preventDefault();
+
+            let updatedBook = booksData[bookIndex];
+            updatedBook.title = document.getElementById('b-title').value;
+            updatedBook.author = document.getElementById('b-author').value;
+            updatedBook.publisher = document.getElementById('b-publisher').value;
+            updatedBook.price = parseInt(document.getElementById('b-price').value) || 0;
+            updatedBook.desc = document.getElementById('b-desc').value;
+
+            // Nếu Admin vừa tải ảnh mới, nó sẽ lưu ảnh mới. Nếu không tải, nó giữ nguyên ảnh cũ.
+            updatedBook.image = uploadedImageBase64 || "https://via.placeholder.com/300x400?text=Chua+co+anh";
+
+            booksData[bookIndex] = updatedBook;
+            localStorage.setItem('shopBooks', JSON.stringify(booksData));
+
+            alert('Đã cập nhật thông tin sách thành công!');
+            window.location.href = `chi-tiet-san-pham.html?id=${bookId}`;
+        }
+
+        // Các hàm Menu giao diện Admin
+        function checkLoginStatus() {
+            let userActions = document.querySelector('.user-actions');
+            userActions.innerHTML = `
+                <div class="user-menu-container">
+                    <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                    <div id="userDropdown" class="dropdown-content">
+                        <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                    </div>
+                </div>`;
+        }
+        function toggleDropdown() { document.getElementById("userDropdown").classList.toggle("show"); }
+        window.onclick = function(e) { if (!e.target.matches('.user-avatar')) document.querySelectorAll('.dropdown-content').forEach(d => d.classList.remove('show')); }
+        function logout() { localStorage.removeItem('isLoggedIn'); localStorage.removeItem('isAdmin'); alert('Đã đăng xuất!'); window.location.href = 'index.html'; }
+
+        checkLoginStatus();
+    </script>
+</body>
+</html>

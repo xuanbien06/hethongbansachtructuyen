@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên Hệ - Xuân Biển Book</title>
+    <style>
+        /* ================== CSS CƠ BẢN ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { 
+            background-color: #f8f9fa; 
+            padding-top: 150px; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Đảm bảo Footer luôn nằm ở dưới cùng */
+        }
+
+        /* ================== CSS FLOATING HEADER ================== */
+        .floating-header {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); 
+            width: 98%; max-width: none; background-color: rgba(255, 156, 156, 0.85); 
+            border-radius: 40px; padding: 10px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            z-index: 1000; display: flex; flex-direction: column; gap: 10px; 
+        }
+        
+        /* ================== CSS AVATAR & DROPDOWN ================== */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%; /* Bo tròn ảnh thành hình tròn */
+            cursor: pointer;
+            border: 2px solid white;
+            object-fit: cover;
+            transition: 0.3s;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Menu ẩn mặc định */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1001;
+            overflow: hidden;
+        }
+
+        /* Hiển thị khi có class 'show' */
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #333 !important;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8d7da;
+            color: #dc3545 !important;
+        }
+
+        .dropdown-content a:last-child {
+            border-bottom: none;
+        }
+
+        .header-top { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; }
+        .floating-header .user-actions { position: absolute; right: 0; }
+        .floating-header .logo { font-size: 26px; font-weight: bold; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .floating-header .user-actions a { color: white; text-decoration: none; font-weight: bold; font-size: 15px; }
+        .floating-header .user-actions span { color: white; opacity: 0.6; margin: 0 3px; }
+        .floating-header .user-actions a:hover { text-decoration: underline; }
+        .header-bottom { display: flex; justify-content: center; gap: 50px; align-items: center; border-top: 1px solid rgba(255,255,255,0.6); padding-top: 10px; }
+        .header-bottom a { text-decoration: none; color: white; font-weight: bold; font-size: 14px; transition: all 0.3s ease; }
+        .header-bottom a:hover { color: #ffe600; transform: translateY(-2px); }
+
+        /* ================== CSS TRANG LIÊN HỆ ================== */
+        /* ================== CSS TRANG LIÊN HỆ ================== */
+        .contact-container {
+            max-width: 900px; /* Nới rộng khung ra để bản đồ to đẹp hơn */
+            margin: 20px auto;
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+            flex: 1; 
+        }
+
+        /* Khung chứa bản đồ */
+        .map-container {
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden; /* Giúp bản đồ bo góc mượt mà */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            display: block; /* Tránh viền trắng thừa ở dưới đáy */
+        }
+
+        .contact-title {
+            color: #dc3545;
+            font-size: 32px;
+            text-align: center;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .contact-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .contact-info-box {
+            background-color: #fff5f6;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+        }
+
+        .info-line {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .info-line:last-child { margin-bottom: 0; }
+        
+        .info-label {
+            font-weight: bold;
+            width: 150px;
+            color: #dc3545;
+        }
+
+        .info-line a {
+            color: #0056b3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .info-line a:hover { text-decoration: underline; }
+
+        /* ================== CSS FOOTER ================== */
+        .footer {
+            background-color: #333;
+            color: #ccc;
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 15px;
+            margin-top: 50px;
+        }
+        
+        .footer span {
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="floating-header">
+        <div class="header-top">
+            <div class="logo">Xuân Biển Book</div>
+            <div class="user-actions">
+                <a href="dang-nhap.html">Đăng nhập</a>
+            </div>
+        </div>
+        <div class="header-bottom">
+            <a href="index.html">TRANG CHỦ</a>
+        </div>
+    </nav>
+
+    <div class="contact-container">
+        <h1 class="contact-title">Liên Hệ Với Chúng Tôi</h1>
+        <p class="contact-subtitle">Xuân Biển Book luôn sẵn sàng lắng nghe và hỗ trợ bạn!</p>
+        <div class="map-container">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14163.932601463557!2d105.77032909999998!3d20.9802753!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313453b67ab76efd%3A0x3e690b4e5fbf7de2!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBDTUMgLSBDxqEgc-G7nyAy!5e1!3m2!1svi!2s!4v1775343491534!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+
+        <div class="contact-info-box">
+            <div class="info-line">
+                <div class="info-label">📍 Địa chỉ:</div>
+                <div>Trường Đại học CMC</div>
+            </div>
+            <div class="info-line">
+                <div class="info-label">📞 Điện thoại:</div>
+                <div>0964 130 540</div>
+            </div>
+            <div class="info-line">
+                <div class="info-label">✉️ Email:</div>
+                <div>hotro@xuanbienbook.vn</div>
+            </div>
+            <div class="info-line">
+                <div class="info-label">🌐 Fanpage:</div>
+                <div><a href="https://facebook.com" target="_blank">fb.com/XuanBienBook</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        &copy; 2026 Bản quyền thuộc về <span>Hiệu Sách Xuân Biển</span>. Tất cả các quyền được bảo lưu.
+    </div>
+
+    <script>
+        function checkLoginStatus() {
+            let isLoggedIn = localStorage.getItem('isLoggedIn');
+            let isAdmin = localStorage.getItem('isAdmin') === 'true';
+            let userActions = document.querySelector('.user-actions');
+    
+            if (isLoggedIn === 'true') {
+                let menuHtml = ``;
+                if (isAdmin) {
+                    // ==========================================
+                    // DÀNH CHO ADMIN: Bơm ảnh admin.png vào đây
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/admin.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                } else {
+                    // ==========================================
+                    // DÀNH CHO USER THƯỜNG: Giữ nguyên avatar.png
+                    // ==========================================
+                    
+                    menuHtml = `
+                        <div class="user-menu-container">
+                            <img src="images/avatar.png" class="user-avatar" onclick="toggleDropdown()">
+                            <div id="userDropdown" class="dropdown-content">
+                                <a href="gio-hang.html">🛒 Giỏ hàng</a>
+                                <a href="sach-da-mua.html">📖 Sách đã mua</a>
+                                <a href="#" onclick="logout()">🏃 Đăng xuất</a>
+                            </div>
+                        </div>`;
+                }
+                userActions.innerHTML = menuHtml;
+            }
+        }
+
+        // Hàm bật/tắt menu khi nhấn vào ảnh
+        function toggleDropdown() {
+            document.getElementById("userDropdown").classList.toggle("show");
+        }
+
+        // Tự động đóng menu nếu người dùng nhấn ra ngoài ảnh
+        window.onclick = function(event) {
+            if (!event.target.matches('.user-avatar')) {
+                var dropdowns = document.getElementsByClassName("dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) {
+                    var openDropdown = dropdowns[i];
+                    if (openDropdown.classList.contains('show')) {
+                        openDropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+
+        function updateCartDisplay() {
+            let cart = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            let cartNav = document.getElementById('cart-count');
+            if (cartNav) {
+                cartNav.innerText = `🛒 Giỏ hàng (${totalCount})`;
+            }
+        }
+
+        function logout() {
+            let currentEmail = localStorage.getItem('currentUserEmail');
+            let currentCart = JSON.parse(localStorage.getItem('cartItems')) || [];
+
+            if (currentEmail) {
+                let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+                let userIndex = usersDB.findIndex(user => user.email === currentEmail);
+                if (userIndex !== -1) {
+                    usersDB[userIndex].cart = currentCart; 
+                    localStorage.setItem('usersDB', JSON.stringify(usersDB)); 
+                }
+            }
+
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('currentUserName');
+            localStorage.removeItem('currentUserEmail');
+            localStorage.removeItem('cartItems'); 
+            
+            alert('Bạn đã đăng xuất!');
+            window.location.reload(); 
+        }
+
+        checkLoginStatus();
+        updateCartDisplay();
+    </script>
+</body>
+</html>
